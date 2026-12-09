@@ -56,12 +56,55 @@ Estas superficies comparten configuración para el mismo host Codex; no las
 registres por separado si la conexión ya está disponible. Fuente de los pasos:
 [documentación oficial de MCP en Codex](https://learn.chatgpt.com/docs/extend/mcp).
 
-### Claude Code, Antigravity u otro arnés
+### Claude Code
 
-Usa su configuración MCP y autorización nativa vigentes, con el endpoint anterior.
-Consulta la documentación del cliente si necesitas pasos concretos; no inventes
-comandos o menús ni supongas que la conexión de Codex se comparte con otro arnés.
-No ejecutes scripts de login heredados de una instalación antigua de Biank.
+Comprueba primero el registro con `claude mcp list`. Si ya existe CBSuite, usa su
+nombre real y recupera esa conexión; no crees un duplicado ni cambies su origen.
+Sólo si falta y el usuario autoriza conectarlo (usa `--scope user` sólo si pide
+compartirlo entre carpetas):
+
+```sh
+claude mcp add --transport http cbsuite https://cbsuite.cbinteligencia.com/mcp
+```
+
+Para iniciar o recuperar el consentimiento OAuth nativo en el navegador, abre
+`/mcp` dentro de Claude Code, selecciona el servidor de CBSuite y completa la
+autenticación; no vuelvas a autorizar una conexión ya válida ni copies tokens al
+chat o a la carpeta. Después comprueba en `/mcp` que aparezca conectado y verifica
+las herramientas reales.
+
+### Antigravity
+
+Comprueba primero en **Additional Options (`...`) > MCP Servers > Manage MCP Servers**
+o en la configuración MCP global (`~/.gemini/config/mcp_config.json` /
+`~/.gemini/antigravity/mcp_config.json`) si ya existe CBSuite. Conserva las
+conexiones existentes; no sobrescribas otros servidores.
+
+Sólo si falta y el usuario autoriza conectarlo, agrega bajo `mcpServers` la entrada
+con transporte Streamable HTTP:
+
+```json
+"cbsuite": {
+  "url": "https://cbsuite.cbinteligencia.com/mcp"
+}
+```
+
+Guarda, recarga la lista en **Additional Options (`...`) > MCP Servers > Manage MCP Servers**
+y completa el consentimiento OAuth nativo desde la interfaz del cliente. CBSuite
+expone descubrimiento OAuth estándar (PKCE `S256` y registro dinámico); si al
+inicializar devuelve `401 Unauthorized`, indica sesión sin autenticar (o que esa
+versión del cliente aún requiere disparar OAuth desde la interfaz). No guardes
+tokens ni contraseñas en `mcp_config.json` ni en la carpeta. Si las herramientas
+no cargan tras autorizar, abre una conversación nueva. Fuente de los pasos:
+[documentación oficial de MCP en Antigravity](https://antigravity.google/docs/mcp).
+
+### Otro arnés
+
+Usa su configuración MCP (transporte Streamable HTTP) y autorización OAuth nativa
+vigentes, con el endpoint anterior. Consulta la documentación del cliente si
+necesitas pasos concretos; no inventes comandos o menús ni supongas que la conexión
+de un arnés se comparte con otro. No ejecutes scripts de login heredados de una
+instalación antigua de Biank.
 
 ## 3. Confirmar después de autorizar
 
